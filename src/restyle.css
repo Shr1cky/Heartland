@@ -744,3 +744,136 @@ main:has(.talk-detail) {
   font-weight: 700;
   font-size: 13px;
 }
+
+/* ---------- button feedback: hover lift (mouse only), press squeeze, keyboard focus ring ---------- */
+.app-shell button,
+.hl-splash {
+  -webkit-tap-highlight-color: transparent;
+}
+.app-shell button {
+  transition:
+    transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1.2),
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease,
+    filter 0.2s ease,
+    flex-grow 0.3s ease;
+}
+/* big card buttons */
+.talk-card,
+.dashboard-card,
+.home-literature > button,
+.concept-scroll button,
+.character-deck button,
+.plan-list button,
+.big-questions button,
+.settings > button,
+.my-sections button {
+  will-change: transform;
+}
+/* round arrow badges inside cards */
+.talk-card > i,
+.home-literature > button svg,
+.arrow-button i {
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.3, 1.2),
+    background-color 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .talk-card:hover,
+  .dashboard-card:hover,
+  .home-literature > button:hover,
+  .concept-scroll button:hover,
+  .character-deck button:hover,
+  .plan-list button:hover,
+  .settings > button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 28px -12px #0005;
+  }
+  .talk-card:hover > i,
+  .home-literature > button:hover svg,
+  .arrow-button:hover i {
+    transform: translateX(4px) rotate(-8deg) scale(1.06);
+  }
+  .home-literature > button:hover img,
+  .dashboard-card:hover img {
+    transform: scale(1.04);
+  }
+  .home-literature > button img,
+  .dashboard-card img {
+    transition: transform 0.5s ease;
+  }
+  .talk-card:hover .blob,
+  .dashboard-card:hover .blob,
+  .concept-scroll button:hover .blob {
+    animation-duration: 3s;
+  }
+  .bottom-nav button:not(.active):hover {
+    opacity: 1;
+    background: #ffffff1f;
+  }
+  .topbar .language-switch button:not(.active):hover,
+  .settings > div button:hover,
+  .chip.solid:hover,
+  .empty-state .chip.solid:hover {
+    filter: brightness(1.25);
+  }
+  .topbar .language-switch button:not(.active):hover {
+    background: #0000000f;
+  }
+  .header-back:hover,
+  .mine-questions button:hover,
+  .day-tabs button:not(.on):hover {
+    background: #e2e4ea;
+  }
+  .big-questions button:hover h3,
+  .my-sections button:hover h2 {
+    opacity: 0.75;
+  }
+  .arrow-button:hover {
+    filter: brightness(1.06);
+  }
+}
+
+/* press: every button squeezes a little, cards a little less */
+.app-shell button:active {
+  transform: scale(0.94);
+  transition-duration: 0.08s;
+}
+.talk-card:active,
+.dashboard-card:active,
+.home-literature > button:active,
+.concept-scroll button:active,
+.character-deck button:active,
+.plan-list button:active,
+.big-questions button:active,
+.settings > button:active,
+.my-sections button:active,
+.arrow-button:active,
+.bottom-nav button:active {
+  transform: scale(0.97);
+  box-shadow: none;
+}
+
+/* keyboard focus */
+.app-shell button:focus-visible,
+.app-shell a:focus-visible,
+.app-shell input:focus-visible,
+.app-shell textarea:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.bottom-nav button:focus-visible {
+  outline-color: #fff;
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell button,
+  .app-shell button:hover,
+  .app-shell button:active {
+    transform: none !important;
+  }
+}
