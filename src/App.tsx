@@ -81,7 +81,7 @@ const ui = {
     explore: "Udforsk",
     programme: "Program",
     questions: "Spørgsmål",
-    my: "Mit Heartland",
+    my: "Mine",
     home: "Hjem",
     timeline: "Historisk tidslinje",
     glossary: "Begrebsbibliotek",
@@ -130,7 +130,7 @@ const ui = {
     explore: "Explore",
     programme: "Programme",
     questions: "Questions",
-    my: "My Heartland",
+    my: "Mine",
     home: "Home",
     timeline: "Historical timeline",
     glossary: "Theory glossary",
@@ -1656,90 +1656,145 @@ export default function App() {
     );
   };
 
+  // "Mine" profile tab, laid out like the Heartland Festival App reference
   const MyHeartland = () => {
-    const sections = [
-      {
-        title: t.savedTalks,
-        count: savedTalks.length,
-        items: savedTalks.map((id) => talks.find((talk) => talk.id === id)?.title[language] ?? ""),
-        action: () => go("programme"),
-      },
-      {
-        title: t.savedArticles,
-        count: savedArticles.length,
-        items: savedArticles,
-        action: () => go("timeline"),
-      },
-      {
-        title: t.favouriteConcepts,
-        count: favourites.length,
-        items: favourites.map(
-          (item) => concepts.find((concept) => concept.term.en === item)?.term[language] ?? item,
-        ),
-        action: () => go("glossary"),
-      },
-      {
-        title: t.yourQuestions,
-        count: questions.length,
-        items: questions.map((question) => question.text),
-        action: () => go("questions"),
-      },
-    ];
+    const da = language === "da";
+    const planned = talks.filter((talk) => savedTalks.includes(talk.id));
+    const dayDate: Record<string, string> = { friday: "10.06", saturday: "11.06", sunday: "12.06" };
+    const share = async (title: string, text: string) => {
+      try {
+        if (navigator.share) await navigator.share({ title, text });
+        else await navigator.clipboard.writeText(text);
+      } catch {
+        /* cancelled */
+      }
+    };
+    const Empty = (props: { title: string; copy: string; action: string; to: Page }) => (
+      <div className="empty-state">
+        <Icon name="heart" size={30} />
+        <b>{props.title}</b>
+        <p>{props.copy}</p>
+        <button className="chip solid" onClick={() => go(props.to)}>
+          {props.action} <Icon name="arrow" size={14} />
+        </button>
+      </div>
+    );
     return (
-      <section className="my-page">
-        <div className="profile-hero">
-          <div className="profile-monogram">AM</div>
-          <p className="kicker">MY HEARTLAND · 2027</p>
-          <h1>Anna M.</h1>
-          <p>{t.profileIntro}</p>
-        </div>
-        <div className="profile-stats">
-          <div>
-            <strong>{savedTalks.length}</strong>
-            <span>{t.savedTalks}</span>
+      <section className="my-page mine-page">
+        <PageIntro index={da ? "Din festival" : "Your festival"} title="Mine" />
+        <div className="stat-row">
+          <div className="fam-green">
+            <b>{planned.length}</b>
+            <span>{da ? "i plan" : "planned"}</span>
           </div>
-          <div>
-            <strong>{questions.length}</strong>
-            <span>{t.questions}</span>
+          <div className="fam-pink">
+            <b>{questions.length}</b>
+            <span>{da ? "spørgsmål" : "questions"}</span>
           </div>
-          <div>
-            <strong>{favourites.length}</strong>
-            <span>{t.favouriteConcepts}</span>
+          <div className="fam-blue">
+            <b>{favourites.length}</b>
+            <span>{da ? "begreber" : "concepts"}</span>
           </div>
         </div>
-        <div className="my-sections">
-          {sections.map((section, index) => (
-            <article key={section.title}>
-              <button onClick={section.action}>
-                <span>0{index + 1}</span>
-                <h2>{section.title}</h2>
-                <strong>{section.count}</strong>
-                <Icon name="arrow" />
+
+        <div className="section-head">
+          <h2>{da ? "Min plan" : "My plan"}</h2>
+        </div>
+        {planned.length ? (
+          <div className="plan-list">
+            {planned.map((talk) => (
+              <button
+                className={`tone-${talk.id % 4}`}
+                key={talk.id}
+                onClick={() => openTalk(talk.id)}
+              >
+                <div>
+                  <span>
+                    {t[talk.day as "friday" | "saturday" | "sunday"]} {dayDate[talk.day]}
+                  </span>
+                  <b>{talk.time}</b>
+                </div>
+                <p>{talk.title[language]}</p>
+                <Icon name="arrow" size={18} />
               </button>
-              {section.items.slice(0, 2).map((item) => (
-                <p key={item}>{item}</p>
-              ))}
-            </article>
-          ))}
-        </div>
-        <div className="schedule-preview">
-          <div className="section-title row">
-            <div>
-              <p className="kicker">10–12 JUNE</p>
-              <h2>{t.schedule}</h2>
-            </div>
-            <span>{savedTalks.length} TALKS</span>
-          </div>
-          <div className="schedule-line">
-            {(["friday", "saturday", "sunday"] as const).map((day) => (
-              <div key={day}>
-                <span>{t[day].slice(0, 3)}</span>
-                <strong>
-                  {talks.filter((talk) => talk.day === day && savedTalks.includes(talk.id)).length}
-                </strong>
-              </div>
             ))}
           </div>
+        ) : (
+          <Empty
+            title={da ? "Din plan er dejligt åben." : "Your plan is delightfully open."}
+            copy={
+              da
+                ? "Gem en samtale fra programmet, så lander den her."
+                : "Save a talk from the programme and it lands here."
+            }
+            action={da ? "Se program" : "View programme"}
+            to="programme"
+          />
+        )}
+
+        <div className="section-head">
+          <h2>{da ? "Mine spørgsmål" : "My questions"}</h2>
+        </div>
+        {questions.length ? (
+          <div className="mine-questions">
+            {questions.map((question, index) => {
+              const talk = talks.find((item) => item.id === question.talk);
+              return (
+                <article key={index} className={talk ? `tone-${talk.id % 4}` : ""}>
+                  <span>
+                    {talk ? `${t[talk.day as "friday" | "saturday" | "sunday"]} · ${talk.time}` : ""}
+                  </span>
+                  <p>“{question.text}”</p>
+                  <div>
+                    <button
+                      onClick={() =>
+                        share(da ? "Mit spørgsmål til Heartland" : "My question for Heartland", question.text)
+                      }
+                    >
+                      {da ? "Del" : "Share"}
+                    </button>
+                    <button
+                      onClick={() => setQuestions((all) => all.filter((_, i) => i !== index))}
+                    >
+                      {da ? "Slet" : "Delete"}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <Empty
+            title={da ? "Du har ordet." : "The floor is yours."}
+            copy={
+              da
+                ? "Skriv et spørgsmål til en samtale. Vi gemmer det her."
+                : "Write a question for a talk. We keep it here."
+            }
+            action={da ? "Skriv et spørgsmål" : "Write a question"}
+            to="questions"
+          />
+        )}
+
+        <div className="section-head">
+          <h2>{da ? "Indstillinger" : "Settings"}</h2>
+        </div>
+        <div className="settings">
+          <div>
+            <span>
+              <b>{da ? "Sprog" : "Language"}</b>
+              <small>Dansk / English</small>
+            </span>
+            <button onClick={() => setLang(da ? "en" : "da")}>{da ? "DA" : "EN"}</button>
+          </div>
+          <button
+            onClick={() =>
+              share("Heartland Festival 2027", "Heartland Festival · 10–12 June 2027 · Egeskov")
+            }
+          >
+            {da ? "Del appen" : "Share the app"}
+            <Icon name="arrow" size={18} />
+          </button>
         </div>
       </section>
     );
