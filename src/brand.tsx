@@ -463,6 +463,7 @@ export function Splash({
   const [scale, setScale] = useState(1);
   const [textWidth, setTextWidth] = useState(586);
   const textRef = useRef<HTMLParagraphElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const tRef = useRef(t);
   const widthRef = useRef(textWidth);
   const readyRef = useRef(false);
@@ -477,7 +478,12 @@ export function Splash({
   };
 
   useEffect(() => {
-    const fit = () => setScale(Math.max(window.innerWidth / 1080, window.innerHeight / 1920));
+    // cover the splash's own box: the whole window on phones, the phone frame on desktop
+    const fit = () => {
+      const w = rootRef.current?.clientWidth || window.innerWidth;
+      const h = rootRef.current?.clientHeight || window.innerHeight;
+      setScale(Math.max(w / 1080, h / 1920));
+    };
     fit();
     window.addEventListener("resize", fit);
     const measure = () => textRef.current && setTextWidth(textRef.current.offsetWidth);
@@ -546,6 +552,7 @@ export function Splash({
 
   return (
     <div
+      ref={rootRef}
       className={`hl-splash ${out ? "out" : ""} ${ready ? "ready" : ""}`}
       style={{ ["--bg" as string]: pair[0], ["--ink" as string]: pair[1], color: pair[1] }}
       role={ready ? "button" : "progressbar"}

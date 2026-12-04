@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { InkblotCanvas, Lockup, photoPlaceholder, Splash, Ticker } from "./brand";
 
 type Lang = "da" | "en";
@@ -613,6 +613,12 @@ export default function App() {
   const [questions, setQuestions] = useState<{ talk: number; text: string }[]>([]);
   const [themeAnswer, setThemeAnswer] = useState<number | null>(null);
   const [splashDone, setSplashDone] = useState(false);
+  // On desktop the app scrolls inside a phone frame (.app-shell), on phones the window scrolls.
+  const shellRef = useRef<HTMLDivElement>(null);
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    shellRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+  };
   const accent = pageAccent[page];
   // a photo that fails to load becomes a brand-coloured block instead of a broken image
   useEffect(() => {
@@ -641,7 +647,7 @@ export default function App() {
     }
     setPage(destination);
     setSelectedTalk(null);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTop();
   };
   const openTalk = (id: number) => {
     setTalkOrigin(page);
@@ -650,12 +656,12 @@ export default function App() {
     }
     setSelectedTalk(id);
     setPage("programme");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTop();
   };
   const goBack = () => {
     if (selectedTalk && talkOrigin === "programme") {
       setSelectedTalk(null);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      scrollToTop();
       return;
     }
 
@@ -663,7 +669,7 @@ export default function App() {
     setPageHistory((history) => history.slice(0, -1));
     setPage(previousPage);
     setSelectedTalk(null);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTop();
   };
   const toggleSaved = (id: number) =>
     setSavedTalks((current) =>
@@ -1707,7 +1713,8 @@ export default function App() {
       : page;
 
   return (
-    <div className={`app-shell accent-${accent}`}>
+    <div className="device-frame">
+    <div ref={shellRef} className={`app-shell accent-${accent}`}>
       {!splashDone && (
         <Splash
           cycle={["e", "a", "b", "c", "d", "f", "g", "h"]}
@@ -1732,6 +1739,7 @@ export default function App() {
           ))}
         </nav>
       )}
+    </div>
     </div>
   );
 }
