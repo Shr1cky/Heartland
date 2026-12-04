@@ -81,7 +81,7 @@ const ui = {
     explore: "Udforsk",
     programme: "Program",
     questions: "Spørgsmål",
-    my: "Mine",
+    my: "Profil",
     home: "Hjem",
     timeline: "Historisk tidslinje",
     glossary: "Begrebsbibliotek",
@@ -130,7 +130,7 @@ const ui = {
     explore: "Explore",
     programme: "Programme",
     questions: "Questions",
-    my: "Mine",
+    my: "Profile",
     home: "Home",
     timeline: "Historical timeline",
     glossary: "Theory glossary",
@@ -1656,7 +1656,7 @@ export default function App() {
     );
   };
 
-  // "Mine" profile tab, laid out like the Heartland Festival App reference
+  // Profile tab, laid out like the Heartland Festival App reference
   const MyHeartland = () => {
     const da = language === "da";
     const planned = talks.filter((talk) => savedTalks.includes(talk.id));
@@ -1681,7 +1681,7 @@ export default function App() {
     );
     return (
       <section className="my-page mine-page">
-        <PageIntro index={da ? "Din festival" : "Your festival"} title="Mine" />
+        <PageIntro index={da ? "Din festival" : "Your festival"} title={t.my} />
         <div className="stat-row">
           <div className="fam-green">
             <b>{planned.length}</b>
