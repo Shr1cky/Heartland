@@ -553,3 +553,16 @@ main:has(.talk-detail) {
     animation: none;
   }
 }
+
+/* ---------- front page: editorial display face over the photo ---------- */
+.photo-hero h1 {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400;
+  font-size: 60px;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 24px #0006;
+}
+.photo-hero h1 em {
+  font-style: italic;
+}
