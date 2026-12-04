@@ -489,3 +489,80 @@ main:has(.talk-detail) {
 .question-list article {
   border-radius: 22px;
 }
+
+/* ---------- countdown in three brand colours ---------- */
+.countdown span:nth-child(1) {
+  background: #2dea8b;
+}
+.countdown span:nth-child(2) {
+  background: #ee5bca;
+}
+.countdown span:nth-child(3) {
+  background: #207dff;
+}
+
+/* ---------- mirrored blob shapes on the card buttons (from the reference) ---------- */
+.blob {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  animation: drift 9s ease-in-out infinite alternate;
+}
+.talk-card,
+.dashboard-card,
+.concept-scroll button,
+.character-deck button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.talk-card .talk-blob {
+  width: 170px;
+  right: -50px;
+  bottom: -40px;
+  color: var(--c);
+  opacity: 0.22;
+}
+.app-shell svg.tile-blob {
+  position: absolute;
+  bottom: auto;
+  left: auto;
+  height: auto;
+  stroke: none;
+  width: 130px;
+  right: -36px;
+  top: -28px;
+  color: #fff;
+  opacity: 0.55;
+}
+.app-shell .concept-scroll button:nth-child(4n + 2) .tile-blob,
+.app-shell .dashboard-card.orange .tile-blob {
+  color: #000;
+  opacity: 0.12;
+}
+@keyframes drift {
+  from {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  to {
+    transform: translate(-14px, 12px) rotate(6deg) scale(1.06);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blob {
+    animation: none;
+  }
+}
+
+/* ---------- front page: editorial display face over the photo ---------- */
+.photo-hero h1 {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400;
+  font-size: 60px;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 24px #0006;
+}
+.photo-hero h1 em {
+  font-style: italic;
+}
