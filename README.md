@@ -2,6 +2,10 @@
 
 The Heartland Festival 2027 companion app (*Between the lines / Mellem linjerne*, 10–12 June 2027, Egeskov). React + Vite + Tailwind.
 
+## Open it online
+
+**<https://shr1cky.github.io/Heartland/>** works on any computer or phone, with nothing to install. It updates automatically a minute or two after a change lands on `main` (see `.github/workflows/pages.yml`).
+
 ## Run it on any computer
 
 1. Install **Node.js** (the LTS version) from <https://nodejs.org>.
