@@ -23,8 +23,8 @@ async def main():
         await pg.locator('.hl-splash').click()
         await pg.wait_for_selector('.hl-splash', state='detached', timeout=15000)
         print('splash gone after', round(time.time()-t0,2),'s')
-        await pg.wait_for_timeout(300); await pg.screenshot(path=f'{OUT}/03_welcome.png')
-        await pg.get_by_text('Udforsk temaet').click(); await pg.wait_for_timeout(700)
+        await pg.wait_for_timeout(300); await pg.screenshot(path=f'{OUT}/03_start.png')
+        await pg.wait_for_timeout(700)
         await pg.screenshot(path=f'{OUT}/04_home.png', full_page=True)
         async def nav(label, name):
             await pg.locator('.bottom-nav button', has_text=label).first.click(); await pg.wait_for_timeout(700)

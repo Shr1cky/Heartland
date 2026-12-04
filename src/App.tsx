@@ -642,7 +642,7 @@ function Countdown({ lang }: { lang: Lang }) {
 
 export default function App() {
   const [lang, setLang] = useState<Lang | null>(null);
-  const [page, setPage] = useState<Page>("welcome");
+  const [page, setPage] = useState<Page>("home");
   const [pageHistory, setPageHistory] = useState<Page[]>([]);
   const [selectedTalk, setSelectedTalk] = useState<number | null>(null);
   const [talkOrigin, setTalkOrigin] = useState<Page>("programme");
@@ -709,7 +709,7 @@ export default function App() {
       return;
     }
 
-    const previousPage = pageHistory.at(-1) ?? "welcome";
+    const previousPage = pageHistory.at(-1) ?? "home";
     setPageHistory((history) => history.slice(0, -1));
     setPage(previousPage);
     setSelectedTalk(null);
