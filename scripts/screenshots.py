@@ -34,7 +34,7 @@ async def main():
         await pg.locator('.talk-card').first.click(); await pg.wait_for_timeout(600)
         await pg.screenshot(path=f'{OUT}/07_talk.png', full_page=True)
         await nav('Spørgsmål','08_questions')
-        await nav('Mit Heartland','09_my')
+        await nav('Mine','09_my')
         await nav('Hjem','10_home2')
         await pg.locator('.dashboard-card.orange').click(); await pg.wait_for_timeout(700)
         await pg.screenshot(path=f'{OUT}/11_timeline.png', full_page=True)
