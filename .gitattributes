@@ -148,3 +148,6 @@
 # Launch files
 *.command text eol=lf
 *.bat text eol=crlf
+
+# festival photos are small and must be real files (GitHub Pages and Figma Make build from them)
+src/assets/photos/** -filter -diff -merge binary

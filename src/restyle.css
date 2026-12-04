@@ -1,0 +1,491 @@
+/* Heartland 2027 – app style from the "Heartland Festival App" reference (Figma Make):
+   grey paper, inset rounded cards, festival photos, chips, black floating pill nav.
+   Loaded after index.css and lively.css. The splash (.hl-splash) and the welcome screen
+   keep their own look, and the inkblot canvases keep morphing inside the new cards. */
+
+.app-shell {
+  --paper: #eff0f3;
+  --radius: 28px;
+  background: var(--paper);
+  font-family: "Telegraf", "Manrope", system-ui, sans-serif;
+}
+.app-shell h1,
+.app-shell h2,
+.app-shell h3 {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+/* the logo and the loader keep the original wordmark face */
+.hl-splash,
+.hl-lockup {
+  font-family: "Telegraf", "Inter Tight", system-ui, sans-serif;
+}
+
+/* ---------- inset rounded cards ---------- */
+main > section:not(.welcome-screen):not(.talk-detail) {
+  padding: 0 0 120px;
+}
+main > section:not(.welcome-screen):not(.talk-detail) > * {
+  margin-left: 12px;
+  margin-right: 12px;
+  border-radius: var(--radius);
+}
+main > section:not(.welcome-screen):not(.talk-detail) > * + * {
+  margin-top: 12px;
+}
+main > section:not(.welcome-screen):not(.talk-detail) > *:first-child {
+  margin-top: 4px;
+}
+main > section:not(.welcome-screen):not(.talk-detail) > *:not(.ticker) {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* ---------- chips & kicker ---------- */
+.app-shell .kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  position: relative;
+  z-index: 2;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: #ffffffb0;
+  color: #000;
+  white-space: nowrap;
+}
+.chip.glass {
+  background: #ffffff2e;
+  color: #fff;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* ---------- page intro: rounded tint card, morphing shapes in the corner ---------- */
+.page-intro {
+  position: relative;
+  min-height: 200px;
+  padding: 24px 20px 24px !important;
+  background: var(--accent-soft) !important;
+  color: #000 !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.page-intro .kicker {
+  color: var(--accent-deep);
+  position: relative;
+}
+.page-intro h1 {
+  font-size: 46px;
+  line-height: 1.02;
+  position: relative;
+  max-width: 300px;
+}
+.page-intro .lead {
+  font-size: 16px;
+  line-height: 1.45;
+  max-width: 290px;
+  position: relative;
+}
+.page-intro .ink-band {
+  --bg: var(--accent-soft);
+  --ink: var(--accent);
+  position: absolute !important;
+  top: -50px;
+  right: -60px;
+  width: 240px;
+  height: 240px !important;
+  margin: 0 !important;
+  z-index: -1;
+  -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 25%, transparent 100%);
+}
+
+/* ---------- home: photo hero ---------- */
+.home-hero.photo-hero {
+  position: relative;
+  height: 470px;
+  padding: 18px !important;
+  background: #000 !important;
+  color: #fff !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.photo-hero .hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  z-index: -3;
+}
+.photo-hero .hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(180deg, #0005 0%, #0000 30%, #000c 78%);
+}
+.photo-hero .hero-ink {
+  --bg: #000;
+  --ink: var(--accent);
+  position: absolute;
+  top: 40px;
+  right: -70px;
+  width: 230px;
+  height: 230px;
+  z-index: -1;
+  mix-blend-mode: screen;
+  opacity: 0.6;
+  -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 25%, transparent 100%);
+}
+.photo-hero .hero-copy {
+  position: relative;
+}
+.photo-hero h1 {
+  font-size: 46px;
+  line-height: 1.02;
+  margin: 8px 0 10px;
+  color: #fff;
+}
+.photo-hero h1 em {
+  font-style: normal;
+  color: var(--accent);
+  background: none !important;
+  padding: 0 !important;
+}
+.photo-hero p {
+  font-size: 17px;
+  line-height: 1.45;
+  opacity: 0.9;
+  max-width: 290px;
+}
+
+/* countdown tiles */
+.countdown {
+  border-radius: 0 !important;
+}
+.countdown .kicker {
+  margin: 6px 4px 8px;
+  opacity: 0.6;
+}
+.countdown > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.countdown span {
+  background: var(--accent);
+  color: #000;
+  border-radius: 22px;
+  padding: 14px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  font-weight: 700;
+}
+.countdown b {
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ticker becomes a rounded black band */
+.ticker {
+  border-radius: 999px !important;
+  overflow: hidden;
+}
+
+/* featured talk & other content blocks become soft cards */
+.featured-talk,
+.dashboard-section,
+.schedule-preview,
+.preparation-box,
+.fact-block {
+  padding: 18px !important;
+}
+.featured-image,
+.editorial-image {
+  border-radius: 20px;
+  overflow: hidden;
+}
+.featured-image img,
+.editorial-image img {
+  border-radius: 20px;
+}
+
+/* dashboard tiles */
+.dashboard-section {
+  background: #fff !important;
+}
+.dashboard-card {
+  border-radius: 24px !important;
+  overflow: hidden;
+}
+
+/* literature: photo cards */
+.home-literature {
+  padding: 18px !important;
+}
+.home-literature > button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 190px;
+  margin-top: 12px;
+  padding: 16px !important;
+  border: 0 !important;
+  border-radius: 24px;
+  color: #fff !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  text-align: left;
+}
+.home-literature > button img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  z-index: -2;
+}
+.home-literature > button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #0000 30%, #000b);
+}
+.home-literature > button > span,
+.home-literature > button h3 {
+  color: #fff !important;
+  position: relative;
+}
+.home-literature > button svg {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 48px;
+  height: 48px;
+  padding: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #000;
+}
+
+/* ---------- talk cards: colour cards with chips ---------- */
+.talk-card {
+  --v: #2dea8b;
+  --c: #275c4c;
+  position: relative;
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 196px;
+  margin-top: 10px;
+  padding: 16px !important;
+  border: 0 !important;
+  border-radius: 26px;
+  background: var(--v) !important;
+  color: #000 !important;
+  text-align: left;
+}
+.talk-card.tone-1 {
+  --v: #ee5bca;
+  --c: #752a64;
+}
+.talk-card.tone-2 {
+  --v: #8fb8ff;
+  --c: #0f216a;
+}
+.talk-card.tone-3 {
+  --v: #ff9fa0;
+  --c: #801c0d;
+}
+.talk-card .talk-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.talk-card .talk-meta span {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: #ffffff66;
+  font-size: 12px;
+  font-weight: 700;
+  color: #000;
+}
+.talk-card h3 {
+  font-size: 23px;
+  line-height: 1.08;
+  color: #000;
+}
+.talk-card > p,
+.talk-card > strong {
+  color: #000;
+  opacity: 0.85;
+}
+.talk-card > strong {
+  font-weight: 700;
+  font-size: 14px;
+  padding-right: 60px;
+}
+.talk-card > i {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 46px;
+  height: 46px;
+  border: 0 !important;
+  border-radius: 50%;
+  background: #000 !important;
+  color: #fff !important;
+  display: grid;
+  place-items: center;
+}
+
+/* ---------- bottom nav: black floating pill ---------- */
+.bottom-nav {
+  position: fixed;
+  left: 50% !important;
+  bottom: 18px !important;
+  transform: translateX(-50%);
+  width: min(calc(100% - 24px), 366px) !important;
+  height: 70px !important;
+  padding: 0 6px !important;
+  display: flex !important;
+  align-items: center;
+  gap: 2px;
+  background: #000 !important;
+  color: #fff;
+  border: 0 !important;
+  border-radius: 999px;
+  box-shadow: 0 12px 30px #0004;
+}
+.bottom-nav button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 58px;
+  padding: 0 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 999px;
+  color: #fff !important;
+  opacity: 0.62;
+  transition:
+    flex-grow 0.3s,
+    opacity 0.2s,
+    background 0.25s,
+    color 0.25s;
+}
+.bottom-nav button::before {
+  display: none !important;
+}
+.bottom-nav .nav-pill {
+  display: grid;
+  place-items: center;
+  height: 24px;
+  max-width: none;
+}
+.bottom-nav button svg {
+  width: 21px !important;
+  stroke-width: 1.8 !important;
+}
+.bottom-nav button small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.bottom-nav button.active {
+  flex-grow: 1.3;
+  opacity: 1;
+  background: var(--accent);
+  color: #000 !important;
+}
+
+/* ---------- talk detail: one dark rounded card ---------- */
+main > section.talk-detail {
+  margin: 4px 12px 0;
+  border-radius: var(--radius);
+  min-height: 0;
+  padding: 25px 20px 24px;
+}
+main:has(.talk-detail) {
+  padding-bottom: 120px;
+}
+
+/* ---------- tiles instead of ruled grids ---------- */
+.theme-grid,
+.profile-stats,
+.schedule-line,
+.dashboard-grid {
+  gap: 8px !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+.theme-grid > *,
+.profile-stats > *,
+.schedule-line > * {
+  border: 0 !important;
+  border-radius: 22px;
+  background: #fff;
+  color: #000;
+}
+.profile-stats {
+  border-radius: 0 !important;
+  overflow: visible !important;
+}
+.profile-stats > * {
+  background: var(--accent);
+}
+.schedule-line > * {
+  background: #ffffff99;
+}
+.concept-scroll button,
+.character-deck button {
+  border-radius: 24px !important;
+}
+.editorial-image span {
+  bottom: 12px !important;
+  left: 12px !important;
+  border-radius: 999px;
+}
+.era-detail blockquote,
+.context-panel,
+.literary-section .fact-block,
+.question-list article {
+  border-radius: 22px;
+}
