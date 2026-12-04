@@ -1710,9 +1710,9 @@ export default function App() {
     <div className={`app-shell accent-${accent}`}>
       {!splashDone && (
         <Splash
-          from="e"
-          to="a"
+          cycle={["e", "a", "b", "c", "d", "f", "g", "h"]}
           label={language === "da" ? "Indlæser" : "Loading"}
+          hint={language === "da" ? "Tryk for at fortsætte" : "Tap to continue"}
           onDone={() => setSplashDone(true)}
         />
       )}
