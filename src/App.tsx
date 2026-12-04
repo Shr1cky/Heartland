@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { InkblotCanvas, Lockup, photoPlaceholder, Splash, Ticker } from "./brand";
+import { Blob, InkblotCanvas, Lockup, photoPlaceholder, Splash, Ticker } from "./brand";
 import aerialImg from "./assets/photos/aerial.jpg";
 import artwalkImg from "./assets/photos/artwalk.jpg";
 import castleImg from "./assets/photos/castle.jpg";
@@ -792,6 +792,7 @@ export default function App() {
 
   const TalkCard = ({ talk }: { talk: (typeof talks)[number] }) => (
     <button className={`talk-card tone-${talk.id % 4}`} onClick={() => openTalk(talk.id)}>
+      <Blob v={talk.id} className="talk-blob" />
       <div className="talk-meta">
         <span>{t[talk.day as "friday" | "saturday" | "sunday"]}</span>
         <span>{talk.time}</span>
@@ -911,12 +912,14 @@ export default function App() {
             <Icon name="arrow" />
           </button>
           <button className="dashboard-card orange" onClick={() => go("timeline")}>
+            <Blob v={1} className="tile-blob" />
             <span>02</span>
             <h3>{t.timeline}</h3>
             <small>1871 → TODAY</small>
             <Icon name="arrow" />
           </button>
           <button className="dashboard-card cream" onClick={() => go("glossary")}>
+            <Blob v={2} className="tile-blob" />
             <span>03</span>
             <h3>{t.glossary}</h3>
             <small>8 CONCEPTS</small>
@@ -1030,6 +1033,7 @@ export default function App() {
                 go("glossary");
               }}
             >
+              <Blob v={index} className="tile-blob" />
               <span>0{index + 1}</span>
               <h3>{concept.term[language]}</h3>
               <p>{concept.definition[language]}</p>
@@ -1258,6 +1262,7 @@ export default function App() {
                   onClick={() => setActiveCard(index)}
                   key={character[0]}
                 >
+                  <Blob v={index} className="tile-blob" />
                   <span>0{index + 1}</span>
                   <h3>{character[0]}</h3>
                   <p>{character[1]}</p>

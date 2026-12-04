@@ -650,3 +650,20 @@ export function Ticker({ items, color }: { items: string[]; color: string }) {
     </div>
   );
 }
+
+/* Static mirrored ink blots from the Heartland Festival App reference: one half, mirrored on x. */
+const BLOB_HALVES = [
+  "M100 6C88 0 70 4 66 16c-4 12 8 18 0 28-10 12-36-4-48 10-12 14 8 24 4 36-4 12-20 16-14 30 6 14 30 4 42 10 14 6 16 10 30 8 12-2 16-12 20-18Z",
+  "M100 10c-8-8-20-10-24 0-4 12 8 20-2 28-12 10-30-8-44 2-14 10 4 22-4 32-8 10-26 6-22 22 4 16 26 6 36 16s0 24 18 26c18 2 30-12 42-8Z",
+  "M100 20C90 8 76 14 74 24s-14 6-22-2c-10-10-30-4-26 12 4 14 22 16 18 28-4 12-30 8-32 24-2 16 22 18 32 12 12-8 18 8 26 18 10 12 22 8 30-4Z",
+];
+
+export function Blob({ v = 0, className = "" }: { v?: number; className?: string }) {
+  const d = BLOB_HALVES[v % BLOB_HALVES.length];
+  return (
+    <svg className={`blob ${className}`} viewBox="0 0 200 140" aria-hidden="true">
+      <path fill="currentColor" d={d} />
+      <path fill="currentColor" d={d} transform="translate(200 0) scale(-1 1)" />
+    </svg>
+  );
+}
