@@ -366,10 +366,14 @@ const easeIn = (x: number) => x * x * x;
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
 const CLICK = 1.55;
-/* the lockup and 100% land at 3.2 s; hold there for 1 s, then fade */
+/* the lockup and 100% land at 3.2 s; hold there for 1 s, then unwind and loop */
 const LOCKED = 3.2;
 export const SPLASH_HOLD = 1;
 export const SPLASH_DURATION = LOCKED + SPLASH_HOLD;
+/* when looping: after the hold, the lockup expands back into the mark and the hearts
+   drift apart to the opening pose, so the next loop starts where this one began */
+const UNWIND = 1.6;
+const SPLASH_CYCLE = SPLASH_DURATION + UNWIND;
 
 function splashFrame(t: number, textWidth: number) {
   const Dmax = 98;
@@ -378,8 +382,19 @@ function splashFrame(t: number, textWidth: number) {
   let tilt: number;
   let squash = 1;
   let pulse = 0;
+  let bob = 0;
+  let reveal = 0;
+  let pct = 0;
   const tau = t - CLICK;
-  if (t < CLICK) {
+  if (t > SPLASH_DURATION) {
+    // unwind: wordmark wipes out and the mark grows back, then the hearts part and tilt out
+    const u = seg(t, SPLASH_DURATION, SPLASH_CYCLE);
+    const part = ease(seg(u, 0.4, 1));
+    D = Dmax * part;
+    tilt = tiltMax * part;
+    reveal = 1 - ease(seg(u, 0, 0.55));
+    pct = Math.round((1 - ease(u)) * 100);
+  } else if (t < CLICK) {
     const k = easeIn(seg(t, 0.25, CLICK));
     D = Dmax * (1 - k);
     tilt = tiltMax * (1 - k);
@@ -389,8 +404,11 @@ function splashFrame(t: number, textWidth: number) {
     squash = 1 + 0.06 * Math.exp(-6 * tau) * Math.sin(18 * tau + 0.9);
     pulse = Math.exp(-3.2 * tau);
   }
-  const bob = Math.sin(t * 2.6) * 5 * clamp(D / Dmax);
-  const reveal = ease(seg(t, 2.3, LOCKED));
+  if (t <= SPLASH_DURATION) {
+    bob = Math.sin(t * 2.6) * 5 * clamp(D / Dmax);
+    reveal = ease(seg(t, 2.3, LOCKED));
+    pct = Math.round(ease(seg(t, 0, LOCKED)) * 100);
+  }
   const S1 = 1;
   const S0 = 2.6;
   const S = mix(S0, S1, reveal) * squash;
@@ -413,11 +431,11 @@ function splashFrame(t: number, textWidth: number) {
     textClip: (1 - reveal) * 104,
     textShift: -(1 - reveal) * 40,
     textOpacity: clamp(reveal * 1.6),
-    pct: Math.round(ease(seg(t, 0, LOCKED)) * 100),
+    pct,
     ink: {
       clear: [
         [540, cy, mix(heroRx, lockRx, reveal), mix(heroRy, lockRy, reveal)],
-        [540, 1716, 270, 100],
+        [540, 1752, 300, 150],
       ] as [number, number, number, number][],
       pulse,
     },
@@ -425,63 +443,89 @@ function splashFrame(t: number, textWidth: number) {
 }
 
 export function Splash({
-  from,
-  to,
+  cycle,
   label,
+  hint,
   onDone,
 }: {
-  from: PairKey;
-  to: PairKey;
+  /** Duotone pairs in play order; each loop clicks from one pair into the next. */
+  cycle: PairKey[];
   label: string;
+  /** Shown once the first full play has finished and a tap will close the screen. */
+  hint: string;
   onDone: () => void;
 }) {
   const reduced = prefersReducedMotion();
   const [t, setT] = useState(reduced ? LOCKED : 0);
+  const [loop, setLoop] = useState(0);
+  const [ready, setReady] = useState(false);
   const [out, setOut] = useState(false);
   const [scale, setScale] = useState(1);
   const [textWidth, setTextWidth] = useState(586);
   const textRef = useRef<HTMLParagraphElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const tRef = useRef(t);
   const widthRef = useRef(textWidth);
+  const readyRef = useRef(false);
+  const outRef = useRef(false);
   widthRef.current = textWidth;
 
+  const close = () => {
+    if (!readyRef.current || outRef.current) return;
+    outRef.current = true;
+    setOut(true);
+    window.setTimeout(onDone, 500);
+  };
+
   useEffect(() => {
-    const fit = () => setScale(Math.max(window.innerWidth / 1080, window.innerHeight / 1920));
+    // cover the splash's own box: the whole window on phones, the phone frame on desktop
+    const fit = () => {
+      const w = rootRef.current?.clientWidth || window.innerWidth;
+      const h = rootRef.current?.clientHeight || window.innerHeight;
+      setScale(Math.max(w / 1080, h / 1920));
+    };
     fit();
     window.addEventListener("resize", fit);
     const measure = () => textRef.current && setTextWidth(textRef.current.offsetWidth);
     measure();
-    // Time advances only with frames that are actually drawn, so the full sequence
-    // plays even if the page loads in a background tab or behind another panel.
-    let raf = 0;
-    let last = 0;
-    let finished = false;
     let alive = true;
-    const finish = () => {
-      if (finished || !alive) return;
-      finished = true;
-      setOut(true);
-      window.setTimeout(onDone, 500);
-    };
-    const tick = (now: number) => {
-      const dt = last ? Math.min((now - last) / 1000, 1 / 30) : 0;
-      last = now;
-      const next = Math.min(tRef.current + dt, SPLASH_DURATION);
-      tRef.current = next;
-      setT(next);
-      if (next >= SPLASH_DURATION) return finish();
-      raf = requestAnimationFrame(tick);
+    const markReady = () => {
+      if (!alive || readyRef.current) return;
+      readyRef.current = true;
+      setReady(true);
     };
     if (reduced) {
-      // reduced motion: show the finished logo at 100% for the hold time
+      // reduced motion: show the finished logo; it can be closed after the hold time
       tRef.current = LOCKED;
       setT(LOCKED);
-      const id = window.setTimeout(finish, SPLASH_HOLD * 1000);
+      const id = window.setTimeout(markReady, SPLASH_HOLD * 1000);
       return () => {
+        alive = false;
         window.clearTimeout(id);
         window.removeEventListener("resize", fit);
       };
     }
+    // Time advances only with frames that are actually drawn, so the full sequence
+    // plays even if the page loads in a background tab or behind another panel.
+    // After each full play and 1 s hold, the lockup unwinds back to the opening pose and
+    // it plays again with the next pair, until the screen is tapped.
+    let raf = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      if (!alive) return;
+      const dt = last ? Math.min((now - last) / 1000, 1 / 30) : 0;
+      last = now;
+      let next = tRef.current + dt;
+      // the first full play (including the hold) has finished: a tap may now close it
+      if (next >= SPLASH_DURATION) markReady();
+      if (next >= SPLASH_CYCLE) {
+        next = 0;
+        setLoop((n) => n + 1);
+      }
+      tRef.current = next;
+      setT(next);
+      raf = requestAnimationFrame(tick);
+    };
     // start once the wordmark font is ready (or after 1.5 s at most)
     let started = false;
     const begin = () => {
@@ -502,17 +546,28 @@ export function Splash({
   }, []);
 
   const fr = splashFrame(t, textWidth);
+  const from = cycle[loop % cycle.length];
+  const to = cycle[(loop + 1) % cycle.length];
   const pair = PAIRS[fr.clicked ? to : from];
 
   return (
     <div
-      className={`hl-splash ${out ? "out" : ""}`}
+      ref={rootRef}
+      className={`hl-splash ${out ? "out" : ""} ${ready ? "ready" : ""}`}
       style={{ ["--bg" as string]: pair[0], ["--ink" as string]: pair[1], color: pair[1] }}
-      role="progressbar"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={fr.pct}
+      role={ready ? "button" : "progressbar"}
+      tabIndex={ready ? 0 : -1}
+      aria-label={ready ? hint : label}
+      aria-valuemin={ready ? undefined : 0}
+      aria-valuemax={ready ? undefined : 100}
+      aria-valuenow={ready ? undefined : fr.pct}
+      onClick={close}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          close();
+        }
+      }}
     >
       <div
         className="hl-splash-stage"
@@ -556,6 +611,9 @@ export function Splash({
             <i style={{ width: `${fr.pct}%` }} />
           </div>
         </div>
+        <p className="hl-splash-hint" aria-hidden="true">
+          {hint}
+        </p>
       </div>
     </div>
   );
