@@ -18,13 +18,16 @@ async def main():
         await pg.wait_for_timeout(500); await pg.screenshot(path=f'{OUT}/00_splash_a.png')
         await pg.wait_for_timeout(1300); await pg.screenshot(path=f'{OUT}/01_splash_b.png')
         await pg.wait_for_timeout(1800); await pg.screenshot(path=f'{OUT}/02_splash_c.png')
+        # the loader loops until tapped once it has played through
+        await pg.wait_for_selector('.hl-splash.ready', timeout=15000)
+        await pg.locator('.hl-splash').click()
         await pg.wait_for_selector('.hl-splash', state='detached', timeout=15000)
         print('splash gone after', round(time.time()-t0,2),'s')
         await pg.wait_for_timeout(300); await pg.screenshot(path=f'{OUT}/03_welcome.png')
         await pg.get_by_text('Udforsk temaet').click(); await pg.wait_for_timeout(700)
         await pg.screenshot(path=f'{OUT}/04_home.png', full_page=True)
         async def nav(label, name):
-            await pg.locator('.bottom-nav button', has_text=label).click(); await pg.wait_for_timeout(700)
+            await pg.locator('.bottom-nav button', has_text=label).first.click(); await pg.wait_for_timeout(700)
             await pg.screenshot(path=f'{OUT}/{name}.png', full_page=True)
         await nav('Udforsk','05_explore')
         await nav('Program','06_programme')

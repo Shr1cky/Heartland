@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { InkblotCanvas, Lockup, photoPlaceholder, Splash, Ticker } from "./brand";
+import aerialImg from "./assets/photos/aerial.jpg";
+import artwalkImg from "./assets/photos/artwalk.jpg";
+import castleImg from "./assets/photos/castle.jpg";
+import castlecrowdImg from "./assets/photos/castlecrowd.jpg";
+import crowdImg from "./assets/photos/crowd.jpg";
+import friendsImg from "./assets/photos/friends.jpg";
+import lightsImg from "./assets/photos/lights.jpg";
+import stageImg from "./assets/photos/stage.jpg";
+import tentImg from "./assets/photos/tent.jpg";
 
 type Lang = "da" | "en";
 type Page =
@@ -28,16 +37,17 @@ type IconName =
   | "search"
   | "close";
 
+// Heartland festival photos (from the Heartland Festival App reference in Figma Make)
 const images = {
-  hero: "https://images.unsplash.com/photo-1529016912215-a4c95c80d1dc?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=88&w=1200",
-  archive:
-    "https://images.unsplash.com/photo-1581952449676-b59f9fc1b746?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=88&w=1000",
-  reader:
-    "https://images.unsplash.com/photo-1506880018603-83d5b814b5a6?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=88&w=1000",
-  theatre:
-    "https://images.unsplash.com/photo-1705944601101-fdb49dbf884c?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=88&w=1000",
-  wallpaper:
-    "https://images.unsplash.com/photo-1690268798033-ae52e4e57db6?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=88&w=1000",
+  hero: castlecrowdImg,
+  archive: castleImg,
+  reader: artwalkImg,
+  theatre: stageImg,
+  wallpaper: lightsImg,
+  tent: tentImg,
+  crowd: crowdImg,
+  friends: friendsImg,
+  aerial: aerialImg,
 };
 
 /* Brand colour family per screen: Livlig accent, Frisk tint, Rolig deep (Præsentation 2027 – Farvepalette). */
@@ -596,6 +606,40 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   );
 }
 
+const FESTIVAL_START = new Date("2027-06-10T10:00:00+02:00").getTime();
+
+function Countdown({ lang }: { lang: Lang }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(id);
+  }, []);
+  const left = Math.max(0, FESTIVAL_START - now);
+  const days = Math.floor(left / 864e5);
+  const hours = Math.floor((left % 864e5) / 36e5);
+  const minutes = Math.floor((left % 36e5) / 6e4);
+  const da = lang === "da";
+  return (
+    <div className="countdown">
+      <p className="kicker">{da ? "Nedtælling til Heartland" : "Countdown to Heartland"}</p>
+      <div>
+        <span>
+          <b>{days}</b>
+          {da ? "dage" : "days"}
+        </span>
+        <span>
+          <b>{hours}</b>
+          {da ? "timer" : "hours"}
+        </span>
+        <span>
+          <b>{minutes}</b>
+          {da ? "min" : "min"}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [lang, setLang] = useState<Lang | null>(null);
   const [page, setPage] = useState<Page>("welcome");
@@ -747,7 +791,7 @@ export default function App() {
   );
 
   const TalkCard = ({ talk }: { talk: (typeof talks)[number] }) => (
-    <button className="talk-card" onClick={() => openTalk(talk.id)}>
+    <button className={`talk-card tone-${talk.id % 4}`} onClick={() => openTalk(talk.id)}>
       <div className="talk-meta">
         <span>{t[talk.day as "friday" | "saturday" | "sunday"]}</span>
         <span>{talk.time}</span>
@@ -812,23 +856,30 @@ export default function App() {
 
   const Home = () => (
     <section className="home-page">
-      <div className="home-hero">
-        <p className="kicker">{t.dates}</p>
-        <h1>
-          {t.welcome},
-          <br />
-          <em>Anna.</em>
-        </h1>
-        <p>
-          {t.theme} —{" "}
-          {language === "da"
-            ? "historier om magt, frihed og hvem vi kan være."
-            : "stories about power, freedom and who we can become."}
-        </p>
-        <div className="ink-band">
+      <div className="home-hero photo-hero">
+        <img className="hero-photo" src={images.hero} alt="" />
+        <div className="hero-shade" />
+        <div className="hero-ink">
           <InkblotCanvas seed={3} />
         </div>
+        <div className="chips">
+          <span className="chip glass">{t.dates}</span>
+        </div>
+        <div className="hero-copy">
+          <h1>
+            {t.welcome},
+            <br />
+            <em>Anna.</em>
+          </h1>
+          <p>
+            {t.theme} —{" "}
+            {language === "da"
+              ? "historier om magt, frihed og hvem vi kan være."
+              : "stories about power, freedom and who we can become."}
+          </p>
+        </div>
       </div>
+      <Countdown lang={language} />
       <Ticker items={tickerItems} color={accentHex[accent]} />
 
       <div className="featured-talk">
@@ -883,11 +934,13 @@ export default function App() {
           <span>2 STORIES</span>
         </div>
         <button onClick={() => go("ibsen")}>
+          <img src={images.theatre} alt="" />
           <span>1879 · HENRIK IBSEN</span>
           <h3>{language === "da" ? "Et dukkehjem" : "A Doll’s House"}</h3>
           <Icon name="arrow" />
         </button>
         <button onClick={() => go("yellow")}>
+          <img src={images.wallpaper} alt="" />
           <span>1892 · C. P. GILMAN</span>
           <h3>The Yellow Wallpaper</h3>
           <Icon name="arrow" />
@@ -1176,7 +1229,7 @@ export default function App() {
     return (
       <section className={`literary-page ${isIbsen ? "theatre" : "wallpaper"}`}>
         <div className="literary-hero">
-          <img src={isIbsen ? images.theatre : images.wallpaper} alt="" />
+          <img src={isIbsen ? images.archive : images.wallpaper} alt="" />
           <div />
           <p className="kicker">{author}</p>
           <h1>{title}</h1>
@@ -1733,8 +1786,10 @@ export default function App() {
               onClick={() => go(destination)}
               key={destination}
             >
-              <Icon name={icon} />
-              <span>{label}</span>
+              <span className="nav-pill">
+                <Icon name={icon} size={21} />
+              </span>
+              <small>{label}</small>
             </button>
           ))}
         </nav>
